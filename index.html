@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Spotify-style — Teen Consent & Family Plan Prototype</title>
+<style>
+  :root{
+    --bg:#121212; --panel:#181818; --card:#242424; --card2:#2A2A2A;
+    --green:#1DB954; --green-deep:#168F42; --green-tint:#0F2D1C;
+    --amber:#F2A65A; --coral:#E8615A;
+    --white:#FFFFFF; --mute:#B3B3B3; --mute-dk:#7A7A7A; --line:#2A2A2A;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(circle at 15% 8%, #1a2e22 0%, #0c0c0c 55%, #050505 100%);
+    color:var(--white); min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    padding:32px 16px 60px;
+  }
+  .top{ text-align:center; color:#EDEDED; max-width:760px; margin-bottom:26px;}
+  .top .eyebrow{ color:var(--green); font-size:12px; font-weight:700; letter-spacing:2px; text-transform:uppercase;}
+  .top h1{ font-size:25px; margin:8px 0 6px; font-weight:800;}
+  .top p{ font-size:13.5px; color:var(--mute); line-height:1.55; margin:0;}
+  .top .tag{ display:inline-flex; gap:6px; align-items:center; background:#1a2e22; color:var(--green); font-size:11px; font-weight:700; padding:5px 12px; border-radius:20px; margin-top:12px;}
+
+  .stage{ display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap; justify-content:center; max-width:1220px;}
+  .phone-wrap{ display:flex; flex-direction:column; align-items:center; gap:12px;}
+  .phone-label{ color:var(--mute-dk); font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase;}
+  .phone{
+    width:320px; height:670px; background:#000; border-radius:44px; padding:12px;
+    box-shadow:0 30px 70px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+    position:relative;
+  }
+  .notch{ position:absolute; top:12px; left:50%; transform:translateX(-50%); width:120px; height:22px; background:#000; border-radius:0 0 16px 16px; z-index:5;}
+  .screen{
+    width:100%; height:100%; background:var(--bg); border-radius:32px; overflow:hidden;
+    position:relative; display:flex; flex-direction:column;
+  }
+  .screen-content{ flex:1; overflow-y:auto; -ms-overflow-style:none; scrollbar-width:none;}
+  .screen-content::-webkit-scrollbar{ display:none;}
+
+  .appbar{ display:flex; align-items:center; gap:8px; padding:16px 16px 10px; }
+  .appbar .logo{ width:26px; height:26px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center;}
+  .appbar .logo svg{ width:14px; height:14px; fill:#000;}
+  .appbar .name{ font-weight:800; font-size:15px; color:var(--white);}
+  .appbar .spacer{ flex:1;}
+  .avatar-badge{ display:inline-flex; align-items:center; gap:5px; background:var(--card); color:var(--mute); font-size:10px; font-weight:700; padding:5px 10px; border-radius:20px;}
+
+  .banner{
+    margin:6px 14px 10px; padding:12px 14px; border-radius:14px; background:var(--green-tint);
+    display:flex; gap:10px; align-items:flex-start; cursor:pointer; border:1px solid #1f4a2f;
+    transition:transform .15s ease;
+  }
+  .banner:active{ transform:scale(0.98);}
+  .banner .dot{ width:30px; height:30px; min-width:30px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; color:#000; font-size:14px;}
+  .banner .txt b{ display:block; font-size:12.5px; color:var(--white);}
+  .banner .txt span{ font-size:11px; color:var(--mute); line-height:1.35;}
+
+  .section-label{ padding:4px 14px; font-size:13px; font-weight:800; color:var(--white); margin-top:4px;}
+  .row-scroll{ display:flex; gap:10px; padding:0 14px 14px; overflow-x:auto; }
+  .card-sm{ min-width:108px; }
+  .card-sm .cover{ width:108px; height:108px; border-radius:8px; background:linear-gradient(135deg,var(--card2),#3a3a3a); display:flex; align-items:center; justify-content:center; font-size:26px;}
+  .card-sm b{ display:block; font-size:11px; margin-top:6px; color:var(--white);}
+  .card-sm span{ font-size:9.5px; color:var(--mute-dk);}
+
+  .btn{
+    display:block; width:100%; text-align:center; padding:13px 16px; border-radius:24px;
+    background:var(--green); color:#000; font-weight:800; font-size:13.5px; border:none; cursor:pointer;
+    transition:filter .15s ease, transform .15s ease;
+  }
+  .btn:hover{ filter:brightness(1.08);}
+  .btn:active{ transform:scale(0.98);}
+  .btn.secondary{ background:var(--card2); color:var(--white); }
+  .btn.ghost{ background:transparent; color:var(--mute-dk); font-weight:600; border-radius:8px;}
+  .btn.amber{ background:var(--amber); color:#1a1200;}
+  .btn.outline{ background:transparent; border:1.5px solid var(--mute-dk); color:var(--white);}
+  .btn.danger{ background:#3a1414; color:#f0a3a0;}
+
+  .flow-screen{ padding:26px 20px 20px; display:flex; flex-direction:column; height:100%;}
+  .flow-icon{ width:56px; height:56px; border-radius:16px; background:var(--green-tint); display:flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:16px;}
+  .flow-screen h2{ font-size:18px; margin:0 0 8px; color:var(--white); line-height:1.3;}
+  .flow-screen p{ font-size:12.5px; color:var(--mute); line-height:1.55; margin:0 0 18px;}
+  .flow-spacer{ flex:1;}
+  .stepper{ display:flex; gap:6px; margin-bottom:14px;}
+  .stepper .seg{ height:4px; flex:1; border-radius:3px; background:var(--line);}
+  .stepper .seg.on{ background:var(--green);}
+
+  .field{ margin-bottom:14px;}
+  .field label{ font-size:11px; font-weight:700; color:var(--mute); display:block; margin-bottom:6px; letter-spacing:.3px;}
+  .field .box{ border:1.5px solid var(--line); border-radius:11px; padding:12px 13px; font-size:13px; color:var(--white); background:var(--card);}
+
+  .plan-card{ border:1.5px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; cursor:pointer; transition:border-color .15s;}
+  .plan-card.selected{ border-color:var(--green); background:var(--green-tint);}
+  .plan-card .top-row{ display:flex; justify-content:space-between; align-items:center;}
+  .plan-card b{ font-size:13px; color:var(--white);}
+  .plan-card .price{ font-size:12px; color:var(--green); font-weight:800;}
+  .plan-card span{ font-size:10.5px; color:var(--mute-dk); display:block; margin-top:4px;}
+
+  .otp{ display:flex; gap:8px; margin-bottom:18px;}
+  .otp .cell{ flex:1; aspect-ratio:1; border-radius:10px; border:1.5px solid var(--green); background:var(--green-tint); display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--white); font-size:16px;}
+
+  .info-card{ background:var(--card); border-radius:13px; padding:13px 14px; margin-bottom:10px; display:flex; gap:10px; align-items:flex-start;}
+  .info-card .ic{ font-size:16px;}
+  .info-card b{ font-size:12px; color:var(--white); display:block; margin-bottom:2px;}
+  .info-card span{ font-size:11px; color:var(--mute); line-height:1.4;}
+
+  .success-tick{ width:70px; height:70px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; color:#000; font-size:34px;}
+  .center-flow{ text-align:center;}
+
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; padding:12px 4px; border-bottom:1px solid var(--line);}
+  .toggle-row:last-child{ border-bottom:none;}
+  .toggle-row .lbl b{ font-size:12.5px; color:var(--white); display:block;}
+  .toggle-row .lbl span{ font-size:10.5px; color:var(--mute-dk);}
+  .switch{ width:40px; height:23px; border-radius:20px; background:var(--line); position:relative; cursor:pointer; transition:background .2s; flex-shrink:0;}
+  .switch.on{ background:var(--green);}
+  .switch .knob{ width:19px; height:19px; border-radius:50%; background:#fff; position:absolute; top:2px; left:2px; transition:left .2s; box-shadow:0 1px 3px rgba(0,0,0,.3);}
+  .switch.on .knob{ left:19px;}
+
+  .badge{ display:inline-flex; align-items:center; gap:5px; background:var(--green-tint); color:var(--green); font-size:10px; font-weight:700; padding:4px 9px; border-radius:20px;}
+  .nav-hint{ text-align:center; margin-top:14px;}
+  .nav-hint button{ background:none; border:none; color:var(--mute-dk); font-size:11.5px; cursor:pointer; text-decoration:underline;}
+
+  .dots{ display:flex; justify-content:center; gap:6px; margin-top:14px;}
+  .dots span{ width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.15);}
+  .dots span.on{ background:var(--green);}
+
+  .legend{ max-width:760px; margin-top:30px; background:#141414; border:1px solid var(--line); border-radius:16px; padding:18px 22px; color:var(--mute); font-size:12px; line-height:1.7;}
+  .legend b{ color:var(--white);}
+</style>
+</head>
+<body>
+
+  <div class="top">
+    <div class="eyebrow">Clickable Prototype · Happy Path (Expanded)</div>
+    <h1>Verifiable Parental Consent \u2192 Family Plan — Spotify (India)</h1>
+    <p>A conceptual music-streaming mockup illustrating the full case-study flow: a flagged teen account is offered Family Plan linking, a parent verifies and picks a plan, privacy-safe defaults apply immediately, and the parent gets an ongoing controls hub with real data rights. Tap the highlighted elements to move forward.</p>
+    <div class="tag">🎧 Not affiliated with Spotify — conceptual design mockup for a product case study</div>
+  </div>
+
+  <div class="stage">
+    <div class="phone-wrap">
+      <div class="phone-label">Teen's phone</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen" id="teenScreen"></div>
+      </div>
+      <div class="dots" id="teenDots"></div>
+    </div>
+
+    <div class="phone-wrap" id="parentWrap" style="display:none;">
+      <div class="phone-label">Parent's phone</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen" id="parentScreen"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <b>What to click through:</b> Home banner → why this matters → choose to link a parent → pick a Family Plan tier → parent's phone appears to approve with OTP → parent chooses privacy defaults → success → protected home screen. Then explore the parent's <b>Privacy &amp; Family hub</b> for the ongoing controls: toggles, content rating, and the three DPDP data rights (access, correct, delete).
+  </div>
+
+<script>
+const teenScreen = document.getElementById('teenScreen');
+const parentScreen = document.getElementById('parentScreen');
+const parentWrap = document.getElementById('parentWrap');
+const teenDots = document.getElementById('teenDots');
+
+const TEEN_STEPS = ['home','why','link','plans','waiting','success','protected'];
+teenDots.innerHTML = TEEN_STEPS.map(()=>`<span></span>`).join('');
+
+function setDots(step){
+  const idx = TEEN_STEPS.indexOf(step);
+  [...teenDots.children].forEach((d,i)=> d.classList.toggle('on', i<=idx));
+}
+
+const appbar = `
+  <div class="appbar">
+    <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.6 14.3a.6.6 0 01-.83.2c-2.28-1.4-5.15-1.7-8.53-.93a.6.6 0 11-.27-1.17c3.7-.85 6.87-.48 9.43 1.08.29.18.38.55.2.82zm1.22-2.72a.75.75 0 01-1.03.25c-2.6-1.6-6.57-2.06-9.65-1.13a.75.75 0 11-.43-1.44c3.53-1.06 7.9-.55 10.86 1.28.36.22.47.68.25 1.04zm.1-2.83C15.1 9 8.9 8.8 5.6 9.8a.9.9 0 11-.52-1.72c3.78-1.14 10.6-.9 14.8 1.57a.9.9 0 11-.96 1.52z"/></svg></div>
+    <div class="name">Spotify-style</div>
+    <div class="spacer"></div>
+    <div class="avatar-badge">👤 Meher, 16</div>
+  </div>`;
+
+function trackCard(title, sub, emoji){
+  return `<div class="card-sm"><div class="cover">${emoji}</div><b>${title}</b><span>${sub}</span></div>`;
+}
+
+function render(view){ teenScreen.innerHTML = view; }
+
+function screenHome(){
+  setDots('home');
+  render(`
+    ${appbar}
+    <div class="screen-content">
+      <div class="banner" onclick="go('why')">
+        <div class="dot">🛡️</div>
+        <div class="txt">
+          <b>Action needed: confirm parent consent</b>
+          <span>Indian law requires a parent to approve data use for accounts under 18. Takes ~2 minutes.</span>
+        </div>
+      </div>
+      <div class="section-label">Made for Meher</div>
+      <div class="row-scroll">
+        ${trackCard('Study Beats','Focus mix','🎧')}
+        ${trackCard('Weekend Hits','Top 50','🔥')}
+        ${trackCard('Indie Rising','Fresh finds','🎸')}
+      </div>
+      <div class="section-label">Recently played</div>
+      <div class="row-scroll">
+        ${trackCard('Bollywood Chill','Playlist','🎵')}
+        ${trackCard('Coding Focus','Playlist','💻')}
+        ${trackCard('Late Night','Playlist','🌙')}
+      </div>
+    </div>
+  `);
+}
+
+function screenWhy(){
+  setDots('why');
+  render(`
+    <div class="flow-screen">
+      <div class="stepper"><div class="seg on"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div>
+      <div class="flow-icon">🛡️</div>
+      <h2>We need a parent to confirm a few things</h2>
+      <p>Your account is set up for someone under 18. Under India's DPDP Act, we need a parent or guardian's verifiable consent before we can personalise ads or use your listening data beyond the basics.</p>
+      <div class="info-card"><div class="ic">🔒</div><div><b>Until then</b><span>Ads won't be personalised and explicit content stays filtered — nothing you already have is removed.</span></div></div>
+      <div class="info-card"><div class="ic">👪</div><div><b>Good news</b><span>Linking a parent can also unlock Family Plan — ad-free listening for the whole household.</span></div></div>
+      <div class="flow-spacer"></div>
+      <button class="btn" onclick="go('link')">Continue</button>
+      <div class="nav-hint"><button onclick="go('home')">Back</button></div>
+    </div>
+  `);
+}
+
+function screenLink(){
+  setDots('link');
+  render(`
+    <div class="flow-screen">
+      <div class="stepper"><div class="seg on"></div><div class="seg on"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div></div>
+      <div class="flow-icon">👪</div>
+      <h2>Link a parent's account</h2>
+      <p>Enter the email of the Google or Spotify account your parent already uses. We'll send them a short approval request — no ID upload needed.</p>
+      <div class="field"><label>PARENT'S EMAIL</label><div class="box">priya.sharma@gmail.com</div></div>
+      <div class="field"><label>RELATIONSHIP</label><div class="box">Parent / Guardian</div></div>
+      <div class="flow-spacer"></div>
+      <button class="btn" onclick="go('plans')">Continue</button>
+      <div class="nav-hint"><button onclick="go('why')">Back</button></div>
+    </div>
+  `);
+}
+
+function screenPlans(){
+  setDots('plans');
+  render(`
+    <div class="flow-screen">
+      <div class="stepper"><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg"></div><div class="seg"></div></div>
+      <div class="flow-icon">🎁</div>
+      <h2>While you're at it — choose a plan</h2>
+      <p>Your parent will see this too and can approve or change it. You can also skip and keep your current Free plan.</p>
+      <div class="plan-card selected" onclick="selectPlan(this)"><div class="top-row"><b>Family Plan</b><span class="price">₹179/mo</span></div><span>Ad-free for up to 6 accounts, with parental controls & content filters</span></div>
+      <div class="plan-card" onclick="selectPlan(this)"><div class="top-row"><b>Keep Free plan</b><span class="price">₹0</span></div><span>Ads stay, but personalisation & tracking stay off until consent</span></div>
+      <div class="flow-spacer"></div>
+      <button class="btn" onclick="go('waiting')">Send request to parent</button>
+      <div class="nav-hint"><button onclick="go('link')">Back</button></div>
+    </div>
+  `);
+}
+function selectPlan(el){
+  document.querySelectorAll('.plan-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function screenWaiting(){
+  setDots('waiting');
+  parentWrap.style.display = 'flex';
+  render(`
+    <div class="flow-screen center-flow">
+      <div class="stepper"><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg"></div></div>
+      <div class="flow-icon" style="margin:0 auto 16px;">⏳</div>
+      <h2>Waiting for Priya to approve</h2>
+      <p>We've sent a request to priya.sharma@gmail.com and an SMS code to her phone. Continue on the parent's phone that just appeared alongside.</p>
+      <div class="flow-spacer"></div>
+      <div class="nav-hint"><button onclick="go('plans')">Back</button></div>
+    </div>
+  `);
+  parentScreenApprove();
+}
+
+function screenSuccess(){
+  setDots('success');
+  render(`
+    <div class="flow-screen center-flow">
+      <div class="success-tick">✓</div>
+      <h2>Consent confirmed</h2>
+      <p>Priya approved the request and chose Family Plan. Your account is now set up the way DPDP intends: private by default, with your parent able to review settings anytime.</p>
+      <div class="info-card" style="text-align:left;"><div class="ic">🎯</div><div><b>What changed</b><span>Ads are gone (Family Plan), and behavioural tracking stays off unless your parent turns it on.</span></div></div>
+      <div class="info-card" style="text-align:left;"><div class="ic">👪</div><div><b>Parent hub active</b><span>Priya can view, adjust or withdraw this consent anytime from her own app.</span></div></div>
+      <div class="flow-spacer"></div>
+      <button class="btn amber" onclick="go('protected')">Continue listening</button>
+    </div>
+  `);
+}
+
+function screenProtected(){
+  setDots('protected');
+  render(`
+    ${appbar}
+    <div class="screen-content">
+      <div class="banner" style="background:var(--card); border-color:var(--line); cursor:default;">
+        <div class="dot" style="background:var(--white); color:#000;">✓</div>
+        <div class="txt">
+          <b>Protected Mode is on · Family Plan</b>
+          <span>Parent-verified · Consent current · Ad-free · No behavioural tracking</span>
+        </div>
+      </div>
+      <div class="section-label">Made for Meher</div>
+      <div class="row-scroll">
+        ${trackCard('Study Beats','Focus mix','🎧')}
+        ${trackCard('Weekend Hits','Top 50','🔥')}
+        ${trackCard('Indie Rising','Fresh finds','🎸')}
+      </div>
+      <div style="padding:6px 14px 14px;"><button class="btn ghost" onclick="go('home')" style="text-align:left; padding:6px 0;">↺ Restart prototype</button></div>
+    </div>
+  `);
+}
+
+function go(step){
+  ({home:screenHome, why:screenWhy, link:screenLink, plans:screenPlans, waiting:screenWaiting, success:screenSuccess, protected:screenProtected})[step]();
+}
+
+// ---- Parent phone ----
+function parentAppbar(title){
+  return `
+  <div class="appbar">
+    <div class="logo" style="background:var(--white);"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20z" fill="#1DB954"/></svg></div>
+    <div class="name">${title || 'Spotify-style Family'}</div>
+  </div>`;
+}
+
+function parentScreenApprove(){
+  parentScreen.innerHTML = `
+    ${parentAppbar()}
+    <div class="flow-screen">
+      <div class="flow-icon">🔔</div>
+      <h2>Meher wants to link your account</h2>
+      <p>Meher (age 16) is asking for your consent to use the app under India's DPDP Act, and has suggested the Family Plan. Review before approving.</p>
+      <div class="info-card"><div class="ic">📊</div><div><b>What you're consenting to</b><span>Basic account data only — no personalised ads, no behavioural tracking, unless you opt in later.</span></div></div>
+      <div class="info-card"><div class="ic">🎁</div><div><b>Plan requested</b><span>Family Plan · ₹179/mo · ad-free for up to 6 accounts. You can change this.</span></div></div>
+      <div class="otp"><div class="cell">7</div><div class="cell">3</div><div class="cell">0</div><div class="cell">5</div></div>
+      <div class="flow-spacer"></div>
+      <button class="btn" onclick="parentPrivacyChoice()">Enter code &amp; continue</button>
+    </div>
+  `;
+}
+
+function parentPrivacyChoice(){
+  parentScreen.innerHTML = `
+    ${parentAppbar()}
+    <div class="flow-screen">
+      <div class="flow-icon">⚙️</div>
+      <h2>Set Meher's starting defaults</h2>
+      <p>These follow DPDP's "safe by default" principle. You can change any of them later from the Family hub.</p>
+      <div class="toggle-row"><div class="lbl"><b>Personalised ads</b><span>Off until you enable it</span></div><div class="switch" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+      <div class="toggle-row"><div class="lbl"><b>Explicit content</b><span>Filtered for now</span></div><div class="switch" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+      <div class="toggle-row"><div class="lbl"><b>Share activity with friends</b><span>Off until you enable it</span></div><div class="switch" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+      <div class="flow-spacer"></div>
+      <button class="btn" onclick="parentApprove()">Approve consent</button>
+    </div>
+  `;
+}
+
+function parentApprove(){
+  parentScreen.innerHTML = `
+    ${parentAppbar()}
+    <div class="flow-screen center-flow">
+      <div class="success-tick">✓</div>
+      <h2>You've approved Meher's account</h2>
+      <p>Consent recorded and Family Plan activated. Meher's screen has been notified automatically.</p>
+      <div class="flow-spacer"></div>
+      <button class="btn secondary" onclick="parentDashboard()">Open Family &amp; Privacy hub →</button>
+    </div>
+  `;
+  setTimeout(()=>{ go('success'); }, 300);
+}
+
+function parentDashboard(){
+  parentScreen.innerHTML = `
+    ${parentAppbar('Family & Privacy hub')}
+    <div class="screen-content" style="padding:16px;">
+      <h2 style="font-size:16px; color:var(--white); margin:2px 0 2px;">Meher's account</h2>
+      <div class="badge" style="margin-bottom:14px;">Consent current · Family Plan · Verified today</div>
+
+      <div class="toggle-row"><div class="lbl"><b>Personalised ads</b><span>Uses activity to choose ads</span></div><div class="switch" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+      <div class="toggle-row"><div class="lbl"><b>Listening-history tracking</b><span>Powers "made for you" mixes</span></div><div class="switch" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+      <div class="toggle-row"><div class="lbl"><b>Explicit content</b><span>Allow explicit tracks</span></div><div class="switch" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+      <div class="toggle-row"><div class="lbl"><b>Friend activity sharing</b><span>Visible on friends' feeds</span></div><div class="switch" onclick="this.classList.toggle('on')"><div class="knob"></div></div></div>
+
+      <h3 style="font-size:13px; color:var(--white); margin:18px 0 8px;">Data rights (DPDP)</h3>
+      <button class="btn outline" style="margin-bottom:8px;" onclick="showRight('access')">📥 Access — download Meher's data</button>
+      <button class="btn outline" style="margin-bottom:8px;" onclick="showRight('correct')">✏️ Correct account details</button>
+      <button class="btn danger" onclick="showRight('delete')">🗑️ Withdraw consent &amp; delete data</button>
+      <div id="rightPanel"></div>
+    </div>
+  `;
+}
+
+function showRight(kind){
+  const copy = {
+    access: ["Data export requested", "We'll email a copy of Meher's profile, playlists and listening history to priya.sharma@gmail.com within 48 hours, as required under DPDP's right to access."],
+    correct: ["Correction request opened", "You can update Meher's name, date of birth, or account email. Changes to date of birth may trigger a fresh consent check."],
+    delete: ["Withdrawal &amp; deletion requested", "Consent will be withdrawn immediately and Meher's personal data deleted within the timeframe DPDP requires. Meher's account will move to restricted mode until a new consent is given."],
+  }[kind];
+  document.getElementById('rightPanel').innerHTML = `
+    <div class="info-card" style="margin-top:12px;"><div class="ic">✅</div><div><b>${copy[0]}</b><span>${copy[1]}</span></div></div>
+  `;
+}
+
+// init
+screenHome();
+</script>
+</body>
+</html>
